@@ -1,0 +1,337 @@
+{% extends "base.html" %}
+
+{% block title %}Manage Bookings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-list"></i> All Bookings</h1>
+    <p>Manage and monitor all passenger bookings</p>
+</div>
+
+<!-- Filters -->
+<div class="card" style="margin-bottom: 2rem;">
+    <div class="card-body">
+        <div style="display: flex; gap: 1rem; flex-wrap: wrap; align-items: center;">
+            <div style="flex: 1; min-width: 200px;">
+                <input type="text" id="searchInput" class="form-control" placeholder="Search by passenger or flight..." style="width: 100%;">
+            </div>
+            <div style="min-width: 150px;">
+                <select id="statusFilter" class="form-control">
+                    <option value="all">All Status</option>
+                    <option value="CONFIRMED">Confirmed</option>
+                    <option value="CANCELLED">Cancelled</option>
+                </select>
+            </div>
+            <div>
+                <button class="btn btn-primary" onclick="applyFilters()">
+                    <i class="fas fa-filter"></i> Apply Filters
+                </button>
+                <button class="btn btn-secondary" onclick="resetFilters()">
+                    <i class="fas fa-redo"></i> Reset
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bookings Table -->
+<div class="card">
+    <div class="card-body">
+        <div style="overflow-x: auto;">
+            <table class="admin-table" id="bookingsTable">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Passenger</th>
+                        <th>Email</th>
+                        <th>Flight</th>
+                        <th>Route</th>
+                        <th>Seat</th>
+                        <th>Ticket</th>
+                        <th>Booking Date</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr class="booking-row" data-status="{{ booking.status }}">
+                        <td>#{{ booking.id }}</td>
+                        <td>
+                            <strong>{{ booking.user_name }}</strong>
+                        </td>
+                        <td>{{ booking.email }}</td>
+                        <td>
+                            <span class="flight-badge">{{ booking.flight_number }}</span>
+                        </td>
+                        <td>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <span>{{ booking.source_code }}</span>
+                                <i class="fas fa-arrow-right" style="color: var(--secondary-color); font-size: 0.8rem;"></i>
+                                <span>{{ booking.destination_code }}</span>
+                            </div>
+                            <small style="color: #666;">{{ booking.source_name }} → {{ booking.destination_name }}</small>
+                        </td>
+                        <td><strong>{{ booking.seat_number }}</strong></td>
+                        <td>
+                            <code>{{ booking.ticket_number }}</code>
+                        </td>
+                        <td>{{ booking.booking_date.strftime('%d %b %Y %H:%M') }}</td>
+                        <td>
+                            {% if booking.status == 'CONFIRMED' %}
+                                <span class="status-badge confirmed">
+                                    <i class="fas fa-check-circle"></i> Confirmed
+                                </span>
+                            {% else %}
+                                <span class="status-badge cancelled">
+                                    <i class="fas fa-times-circle"></i> Cancelled
+                                </span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <div style="display: flex; gap: 0.5rem;">
+                                <button class="btn btn-sm btn-primary" onclick="viewBookingDetails({{ booking.id }})" title="View Details">
+                                    <i class="fas fa-eye"></i>
+                                </button>
+                                {% if booking.status == 'CONFIRMED' %}
+                                <button class="btn btn-sm btn-danger" onclick="cancelBooking({{ booking.id }})" title="Cancel Booking">
+                                    <i class="fas fa-times"></i>
+                                </button>
+                                {% endif %}
+                                <button class="btn btn-sm btn-success" onclick="downloadTicket({{ booking.id }})" title="Download Ticket">
+                                    <i class="fas fa-download"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if not bookings %}
+        <div style="text-align: center; padding: 3rem;">
+            <i class="fas fa-inbox" style="font-size: 3rem; color: #ccc; margin-bottom: 1rem;"></i>
+            <h3>No Bookings Found</h3>
+            <p style="color: #666;">There are no bookings in the system yet.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<!-- Booking Details Modal -->
+<div id="bookingModal" class="modal" style="display: none;">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h3><i class="fas fa-info-circle"></i> Booking Details</h3>
+            <button class="close-btn" onclick="closeModal()">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            <!-- Content will be loaded dynamically -->
+        </div>
+    </div>
+</div>
+
+<script>
+function applyFilters() {
+    const searchTerm = document.getElementById('searchInput').value.toLowerCase();
+    const statusFilter = document.getElementById('statusFilter').value;
+    const rows = document.querySelectorAll('.booking-row');
+    
+    rows.forEach(row => {
+        const text = row.textContent.toLowerCase();
+        const status = row.dataset.status;
+        
+        const matchesSearch = text.includes(searchTerm);
+        const matchesStatus = statusFilter === 'all' || status === statusFilter;
+        
+        row.style.display = matchesSearch && matchesStatus ? '' : 'none';
+    });
+}
+
+function resetFilters() {
+    document.getElementById('searchInput').value = '';
+    document.getElementById('statusFilter').value = 'all';
+    applyFilters();
+}
+
+function viewBookingDetails(bookingId) {
+    // In a real app, you would fetch details from server
+    const modal = document.getElementById('bookingModal');
+    const modalBody = document.getElementById('modalBody');
+    
+    // Sample details - in real app, fetch from server
+    modalBody.innerHTML = `
+        <div style="padding: 1rem;">
+            <p><strong>Booking ID:</strong> #${bookingId}</p>
+            <p><strong>Passenger:</strong> John Doe</p>
+            <p><strong>Flight:</strong> AI101</p>
+            <p><strong>Route:</strong> Mumbai (BOM) → Delhi (DEL)</p>
+            <p><strong>Seat:</strong> A1</p>
+            <p><strong>Ticket:</strong> TKT123456</p>
+            <p><strong>Booking Date:</strong> 2024-03-15 10:30:00</p>
+            <p><strong>Status:</strong> <span class="status-badge confirmed">CONFIRMED</span></p>
+        </div>
+    `;
+    
+    modal.style.display = 'block';
+}
+
+function closeModal() {
+    document.getElementById('bookingModal').style.display = 'none';
+}
+
+function cancelBooking(bookingId) {
+    if (confirm('Are you sure you want to cancel this booking?')) {
+        window.location.href = `/admin/cancel_booking/${bookingId}`;
+    }
+}
+
+function downloadTicket(bookingId) {
+    window.location.href = `/download_ticket/${bookingId}`;
+}
+
+// Close modal when clicking outside
+window.onclick = function(event) {
+    const modal = document.getElementById('bookingModal');
+    if (event.target == modal) {
+        modal.style.display = 'none';
+    }
+}
+
+// Add keyboard shortcut for search
+document.getElementById('searchInput').addEventListener('keyup', function(e) {
+    if (e.key === 'Enter') {
+        applyFilters();
+    }
+});
+</script>
+
+<style>
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th {
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    padding: 1rem;
+    text-align: left;
+    font-weight: 500;
+}
+
+.admin-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #e0e0e0;
+    vertical-align: middle;
+}
+
+.admin-table tr:hover {
+    background: var(--light-bg);
+}
+
+.flight-badge {
+    background: var(--secondary-color);
+    color: white;
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.status-badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3rem;
+}
+
+.status-badge.confirmed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-badge.cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+.btn-sm {
+    padding: 0.4rem 0.8rem;
+    font-size: 0.8rem;
+}
+
+/* Modal Styles */
+.modal {
+    position: fixed;
+    z-index: 1000;
+    left: 0;
+    top: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0,0,0,0.5);
+}
+
+.modal-content {
+    background-color: white;
+    margin: 10% auto;
+    padding: 0;
+    width: 90%;
+    max-width: 500px;
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 20px rgba(0,0,0,0.2);
+    animation: slideDown 0.3s ease;
+}
+
+@keyframes slideDown {
+    from {
+        transform: translateY(-50px);
+        opacity: 0;
+    }
+    to {
+        transform: translateY(0);
+        opacity: 1;
+    }
+}
+
+.modal-header {
+    padding: 1rem 1.5rem;
+    background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+    color: white;
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.modal-header h3 {
+    margin: 0;
+}
+
+.close-btn {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 1.5rem;
+    cursor: pointer;
+}
+
+.modal-body {
+    padding: 1.5rem;
+}
+
+@media (max-width: 768px) {
+    .admin-table {
+        font-size: 0.9rem;
+    }
+    
+    .admin-table td, .admin-table th {
+        padding: 0.8rem 0.5rem;
+    }
+}
+</style>
+{% endblock %}

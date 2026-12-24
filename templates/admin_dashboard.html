@@ -1,0 +1,281 @@
+{% extends "base.html" %}
+
+{% block title %}Admin Dashboard{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-cog"></i> Admin Dashboard</h1>
+    <p>Welcome back, {{ session['user_name'] }}! Manage your airline system efficiently</p>
+</div>
+
+<!-- Statistics Cards -->
+<div class="stats-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+    <div class="card stat-card">
+        <div class="card-body" style="display: flex; align-items: center; gap: 1rem;">
+            <div style="background: linear-gradient(135deg, #3498db, #2980b9); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-plane" style="font-size: 1.8rem; color: white;"></i>
+            </div>
+            <div>
+                <h3 style="margin: 0; font-size: 2rem;" id="totalFlights">-</h3>
+                <p style="margin: 0; color: #666;">Total Flights</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card stat-card">
+        <div class="card-body" style="display: flex; align-items: center; gap: 1rem;">
+            <div style="background: linear-gradient(135deg, #2ecc71, #27ae60); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-ticket-alt" style="font-size: 1.8rem; color: white;"></i>
+            </div>
+            <div>
+                <h3 style="margin: 0; font-size: 2rem;" id="totalBookings">-</h3>
+                <p style="margin: 0; color: #666;">Total Bookings</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card stat-card">
+        <div class="card-body" style="display: flex; align-items: center; gap: 1rem;">
+            <div style="background: linear-gradient(135deg, #f39c12, #e67e22); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-users" style="font-size: 1.8rem; color: white;"></i>
+            </div>
+            <div>
+                <h3 style="margin: 0; font-size: 2rem;" id="totalUsers">-</h3>
+                <p style="margin: 0; color: #666;">Total Users</p>
+            </div>
+        </div>
+    </div>
+    
+    <div class="card stat-card">
+        <div class="card-body" style="display: flex; align-items: center; gap: 1rem;">
+            <div style="background: linear-gradient(135deg, #e74c3c, #c0392b); width: 60px; height: 60px; border-radius: 50%; display: flex; align-items: center; justify-content: center;">
+                <i class="fas fa-map-marker-alt" style="font-size: 1.8rem; color: white;"></i>
+            </div>
+            <div>
+                <h3 style="margin: 0; font-size: 2rem;" id="totalAirports">-</h3>
+                <p style="margin: 0; color: #666;">Airports</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Quick Actions -->
+<h2 style="color: white; margin-bottom: 1.5rem;"><i class="fas fa-bolt"></i> Quick Actions</h2>
+<div class="admin-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 2rem; margin-bottom: 3rem;">
+    <a href="{{ url_for('add_airport') }}" class="admin-card-link">
+        <div class="card admin-card">
+            <div class="card-body" style="text-align: center; padding: 2rem;">
+                <div class="icon-circle" style="background: linear-gradient(135deg, #3498db, #2980b9);">
+                    <i class="fas fa-map-marker-alt"></i>
+                </div>
+                <h3 style="margin: 1rem 0;">Add Airport</h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">Add new airports to the system with city and code</p>
+                <span class="btn btn-primary" style="display: inline-block;">
+                    <i class="fas fa-plus"></i> Add New
+                </span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('add_airplane') }}" class="admin-card-link">
+        <div class="card admin-card">
+            <div class="card-body" style="text-align: center; padding: 2rem;">
+                <div class="icon-circle" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">
+                    <i class="fas fa-plane"></i>
+                </div>
+                <h3 style="margin: 1rem 0;">Add Airplane</h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">Register new aircraft to expand your fleet</p>
+                <span class="btn btn-success" style="display: inline-block;">
+                    <i class="fas fa-plus"></i> Add New
+                </span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('add_flight') }}" class="admin-card-link">
+        <div class="card admin-card">
+            <div class="card-body" style="text-align: center; padding: 2rem;">
+                <div class="icon-circle" style="background: linear-gradient(135deg, #f39c12, #e67e22);">
+                    <i class="fas fa-calendar-plus"></i>
+                </div>
+                <h3 style="margin: 1rem 0;">Add Flight</h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">Schedule new flights with routes and timings</p>
+                <span class="btn btn-warning" style="display: inline-block;">
+                    <i class="fas fa-plus"></i> Add New
+                </span>
+            </div>
+        </div>
+    </a>
+    
+    <a href="{{ url_for('view_bookings') }}" class="admin-card-link">
+        <div class="card admin-card">
+            <div class="card-body" style="text-align: center; padding: 2rem;">
+                <div class="icon-circle" style="background: linear-gradient(135deg, #e74c3c, #c0392b);">
+                    <i class="fas fa-list"></i>
+                </div>
+                <h3 style="margin: 1rem 0;">View Bookings</h3>
+                <p style="color: #666; margin-bottom: 1.5rem;">Manage all passenger bookings and cancellations</p>
+                <span class="btn btn-danger" style="display: inline-block;">
+                    <i class="fas fa-eye"></i> View All
+                </span>
+            </div>
+        </div>
+    </a>
+</div>
+
+<!-- Recent Bookings Preview -->
+<div style="background: white; border-radius: var(--border-radius); padding: 1.5rem; margin-top: 2rem;">
+    <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1.5rem;">
+        <h3 style="margin: 0;"><i class="fas fa-clock"></i> Recent Bookings</h3>
+        <a href="{{ url_for('view_bookings') }}" class="btn btn-primary">View All <i class="fas fa-arrow-right"></i></a>
+    </div>
+    <div style="overflow-x: auto;">
+        <table class="admin-table">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Passenger</th>
+                    <th>Flight</th>
+                    <th>Seat</th>
+                    <th>Date</th>
+                    <th>Status</th>
+                </tr>
+            </thead>
+            <tbody id="recentBookings">
+                <tr>
+                    <td colspan="6" style="text-align: center;">Loading...</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+// Fetch dashboard statistics
+async function loadDashboardStats() {
+    try {
+        // You would need to create API endpoints for these
+        // For now, we'll simulate with static data
+        document.getElementById('totalFlights').textContent = '12';
+        document.getElementById('totalBookings').textContent = '45';
+        document.getElementById('totalUsers').textContent = '28';
+        document.getElementById('totalAirports').textContent = '4';
+        
+        // Load recent bookings
+        const recentBookings = [
+            {id: 'B001', passenger: 'John Doe', flight: 'AI101', seat: 'A1', date: '2024-03-15', status: 'CONFIRMED'},
+            {id: 'B002', passenger: 'Jane Smith', flight: 'AI205', seat: 'B3', date: '2024-03-14', status: 'CONFIRMED'},
+            {id: 'B003', passenger: 'Bob Johnson', flight: 'AI330', seat: 'C5', date: '2024-03-14', status: 'CANCELLED'},
+        ];
+        
+        const tbody = document.getElementById('recentBookings');
+        tbody.innerHTML = '';
+        recentBookings.forEach(booking => {
+            tbody.innerHTML += `
+                <tr>
+                    <td>${booking.id}</td>
+                    <td>${booking.passenger}</td>
+                    <td>${booking.flight}</td>
+                    <td>${booking.seat}</td>
+                    <td>${booking.date}</td>
+                    <td><span class="status-badge ${booking.status.toLowerCase()}">${booking.status}</span></td>
+                </tr>
+            `;
+        });
+    } catch (error) {
+        console.error('Error loading stats:', error);
+    }
+}
+
+// Load stats when page loads
+document.addEventListener('DOMContentLoaded', loadDashboardStats);
+</script>
+
+<style>
+.admin-card {
+    transition: all 0.3s ease;
+    cursor: pointer;
+    height: 100%;
+}
+
+.admin-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+}
+
+.admin-card-link {
+    text-decoration: none;
+    color: inherit;
+}
+
+.icon-circle {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem;
+    color: white;
+    font-size: 2rem;
+}
+
+.stat-card {
+    background: white;
+    transition: transform 0.3s ease;
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+}
+
+.admin-table {
+    width: 100%;
+    border-collapse: collapse;
+}
+
+.admin-table th {
+    background: var(--light-bg);
+    padding: 1rem;
+    text-align: left;
+    font-weight: 600;
+    color: var(--primary-color);
+}
+
+.admin-table td {
+    padding: 1rem;
+    border-bottom: 1px solid #e0e0e0;
+}
+
+.admin-table tr:hover {
+    background: var(--light-bg);
+}
+
+.status-badge {
+    padding: 0.3rem 0.8rem;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+.status-badge.confirmed {
+    background: #d4edda;
+    color: #155724;
+}
+
+.status-badge.cancelled {
+    background: #f8d7da;
+    color: #721c24;
+}
+
+@media (max-width: 768px) {
+    .stats-grid {
+        grid-template-columns: 1fr;
+    }
+    
+    .admin-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}

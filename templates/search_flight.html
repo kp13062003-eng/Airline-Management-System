@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+
+{% block title %}Search Flights{% endblock %}
+
+{% block content %}
+<div class="hero-section">
+    <div class="hero-content">
+        <h1>Where would you like to go?</h1>
+        <p>Discover amazing destinations with SkyWings Airlines</p>
+    </div>
+</div>
+
+<div class="card form-container">
+    <div class="card-header">
+        <h2><i class="fas fa-search"></i> Search Flights</h2>
+    </div>
+    <div class="card-body">
+        {% if airports %}
+        <form method="POST" action="{{ url_for('search') }}">
+            <div class="form-group">
+                <label for="source"><i class="fas fa-plane-departure"></i> From</label>
+                <select name="source" id="source" class="form-control" required>
+                    <option value="">Select departure airport</option>
+                    {% for airport in airports %}
+                    <option value="{{ airport.id }}">
+                        {{ airport.name }} ({{ airport.code }}) - {{ airport.city }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <div class="form-group">
+                <label for="destination"><i class="fas fa-plane-arrival"></i> To</label>
+                <select name="destination" id="destination" class="form-control" required>
+                    <option value="">Select arrival airport</option>
+                    {% for airport in airports %}
+                    <option value="{{ airport.id }}">
+                        {{ airport.name }} ({{ airport.code }}) - {{ airport.city }}
+                    </option>
+                    {% endfor %}
+                </select>
+            </div>
+            
+            <button type="submit" class="btn btn-primary" style="width: 100%;">
+                <i class="fas fa-search"></i> Search Flights
+            </button>
+        </form>
+        {% else %}
+        <div class="alert alert-warning">
+            <i class="fas fa-exclamation-triangle"></i>
+            No airports available in the system. Please contact administrator.
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+<div class="features-section" style="margin-top: 3rem;">
+    <h2 style="text-align: center; color: white; margin-bottom: 2rem;">Why Choose SkyWings?</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 2rem;">
+        <div class="card">
+            <div class="card-body" style="text-align: center;">
+                <i class="fas fa-clock" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                <h3>On-Time Performance</h3>
+                <p>95% of our flights arrive on time</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body" style="text-align: center;">
+                <i class="fas fa-shield-alt" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                <h3>Safety First</h3>
+                <p>Your safety is our top priority</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body" style="text-align: center;">
+                <i class="fas fa-wifi" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                <h3>Free Wi-Fi</h3>
+                <p>Stay connected during your flight</p>
+            </div>
+        </div>
+        
+        <div class="card">
+            <div class="card-body" style="text-align: center;">
+                <i class="fas fa-utensils" style="font-size: 3rem; color: var(--secondary-color);"></i>
+                <h3>Complimentary Meals</h3>
+                <p>Enjoy gourmet meals on board</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Popular Destinations -->
+<div style="margin-top: 3rem;">
+    <h2 style="text-align: center; color: white; margin-bottom: 2rem;">Popular Destinations</h2>
+    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 2rem;">
+        <div class="card destination-card">
+            <img src="https://images.unsplash.com/photo-1529257414772-1960b7bea4eb?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" 
+                 alt="Mumbai" style="width: 100%; height: 200px; object-fit: cover;">
+            <div class="card-body">
+                <h3>Mumbai</h3>
+                <p>The City of Dreams</p>
+                <p><i class="fas fa-map-marker-alt"></i> Chhatrapati Shivaji International Airport (BOM)</p>
+            </div>
+        </div>
+        
+        <div class="card destination-card">
+            <img src="https://images.unsplash.com/photo-1587474260584-136574528ed5?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" 
+                 alt="Delhi" style="width: 100%; height: 200px; object-fit: cover;">
+            <div class="card-body">
+                <h3>Delhi</h3>
+                <p>The Heart of India</p>
+                <p><i class="fas fa-map-marker-alt"></i> Indira Gandhi International Airport (DEL)</p>
+            </div>
+        </div>
+        
+        <div class="card destination-card">
+            <img src="https://images.unsplash.com/photo-1596176530529-78163a4f7af2?ixlib=rb-1.2.1&auto=format&fit=crop&w=500&q=80" 
+                 alt="Bangalore" style="width: 100%; height: 200px; object-fit: cover;">
+            <div class="card-body">
+                <h3>Bangalore</h3>
+                <p>The Garden City</p>
+                <p><i class="fas fa-map-marker-alt"></i> Kempegowda International Airport (BLR)</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+.destination-card {
+    transition: transform 0.3s ease;
+    cursor: pointer;
+}
+
+.destination-card:hover {
+    transform: translateY(-10px);
+}
+
+.destination-card img {
+    border-radius: var(--border-radius) var(--border-radius) 0 0;
+}
+</style>
+{% endblock %}

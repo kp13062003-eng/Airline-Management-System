@@ -1,0 +1,205 @@
+{% extends "base.html" %}
+
+{% block title %}Add Flight{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-calendar-plus"></i> Schedule New Flight</h1>
+    <p>Add a new flight to the schedule</p>
+</div>
+
+<div class="card" style="max-width: 800px; margin: 0 auto;">
+    <div class="card-header">
+        <h3 style="margin: 0;"><i class="fas fa-info-circle"></i> Flight Details</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_flight') }}" id="flightForm">
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="flight_number"><i class="fas fa-tag"></i> Flight Number *</label>
+                    <input type="text" class="form-control" id="flight_number" name="flight_number" 
+                           placeholder="e.g., AI101" required pattern="[A-Z]{2}[0-9]{3}" 
+                           title="2 letters followed by 3 numbers (e.g., AI101)">
+                    <small class="form-text">Format: AA123 (2 letters + 3 numbers)</small>
+                </div>
+                
+                <div class="form-group">
+                    <label for="airplane"><i class="fas fa-plane"></i> Aircraft *</label>
+                    <select class="form-control" id="airplane" name="airplane" required>
+                        <option value="">Select aircraft</option>
+                        {% for p in planes %}
+                        <option value="{{ p.id }}" data-seats="{{ p.total_seats }}">
+                            {{ p.model }} ({{ p.total_seats }} seats)
+                        </option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="source"><i class="fas fa-plane-departure"></i> From *</label>
+                    <select class="form-control" id="source" name="source" required>
+                        <option value="">Select departure airport</option>
+                        {% for a in airports %}
+                        <option value="{{ a.id }}" data-code="{{ a.code }}">{{ a.name }} ({{ a.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                
+                <div class="form-group">
+                    <label for="destination"><i class="fas fa-plane-arrival"></i> To *</label>
+                    <select class="form-control" id="destination" name="destination" required>
+                        <option value="">Select arrival airport</option>
+                        {% for a in airports %}
+                        <option value="{{ a.id }}" data-code="{{ a.code }}">{{ a.name }} ({{ a.code }})</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            
+            <div class="form-row" style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label for="departure"><i class="fas fa-clock"></i> Departure Time *</label>
+                    <input type="datetime-local" class="form-control" id="departure" name="departure" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="arrival"><i class="fas fa-clock"></i> Arrival Time *</label>
+                    <input type="datetime-local" class="form-control" id="arrival" name="arrival" required>
+                </div>
+            </div>
+            
+            <!-- Flight Summary -->
+            <div class="flight-summary" style="background: var(--light-bg); padding: 1.5rem; border-radius: var(--border-radius); margin: 1.5rem 0;">
+                <h4 style="margin-top: 0; display: flex; align-items: center; gap: 0.5rem;">
+                    <i class="fas fa-chart-line"></i> Flight Summary
+                </h4>
+                <div style="display: flex; justify-content: space-around; align-items: center; flex-wrap: wrap; gap: 1rem;">
+                    <div id="routeDisplay" style="text-align: center;">
+                        <strong>Route:</strong> <span id="sourceDisplay">-</span> → <span id="destDisplay">-</span>
+                    </div>
+                    <div id="durationDisplay" style="text-align: center;">
+                        <strong>Duration:</strong> <span id="duration">-</span>
+                    </div>
+                    <div id="dateDisplay" style="text-align: center;">
+                        <strong>Date:</strong> <span id="flightDate">-</span>
+                    </div>
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    <i class="fas fa-save"></i> Schedule Flight
+                </button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary" style="flex: 1;">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+// Live preview and validation
+function calculateDuration() {
+    const departure = document.getElementById('departure').value;
+    const arrival = document.getElementById('arrival').value;
+    
+    if (departure && arrival) {
+        const depTime = new Date(departure);
+        const arrTime = new Date(arrival);
+        const diffMs = arrTime - depTime;
+        
+        if (diffMs > 0) {
+            const diffHrs = Math.floor(diffMs / (1000 * 60 * 60));
+            const diffMins = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60));
+            document.getElementById('duration').textContent = `${diffHrs}h ${diffMins}m`;
+            
+            // Format date
+            const options = { year: 'numeric', month: 'short', day: 'numeric' };
+            document.getElementById('flightDate').textContent = depTime.toLocaleDateString('en-US', options);
+        } else {
+            document.getElementById('duration').textContent = 'Invalid';
+        }
+    }
+}
+
+document.getElementById('source').addEventListener('change', function() {
+    const selected = this.options[this.selectedIndex];
+    document.getElementById('sourceDisplay').textContent = selected.dataset.code || '-';
+});
+
+document.getElementById('destination').addEventListener('change', function() {
+    const selected = this.options[this.selectedIndex];
+    document.getElementById('destDisplay').textContent = selected.dataset.code || '-';
+});
+
+document.getElementById('departure').addEventListener('change', calculateDuration);
+document.getElementById('arrival').addEventListener('change', calculateDuration);
+
+// Flight number validation
+document.getElementById('flight_number').addEventListener('input', function(e) {
+    this.value = this.value.toUpperCase();
+});
+
+// Form validation
+document.getElementById('flightForm').addEventListener('submit', function(e) {
+    const source = document.getElementById('source').value;
+    const destination = document.getElementById('destination').value;
+    const departure = document.getElementById('departure').value;
+    const arrival = document.getElementById('arrival').value;
+    
+    if (source === destination) {
+        e.preventDefault();
+        alert('Source and destination cannot be the same!');
+        return;
+    }
+    
+    if (departure >= arrival) {
+        e.preventDefault();
+        alert('Arrival time must be after departure time!');
+        return;
+    }
+    
+    const flightNumber = document.getElementById('flight_number').value;
+    const pattern = /^[A-Z]{2}[0-9]{3}$/;
+    if (!pattern.test(flightNumber)) {
+        e.preventDefault();
+        alert('Flight number must be in format: AA123 (2 letters + 3 numbers)');
+    }
+});
+</script>
+
+<style>
+.form-row {
+    margin-bottom: 1rem;
+}
+
+.flight-summary {
+    background: linear-gradient(135deg, #f5f7fa 0%, #e9ecef 100%);
+    border-left: 4px solid var(--secondary-color);
+}
+
+.flight-summary div {
+    font-size: 1.1rem;
+}
+
+#duration, #flightDate {
+    color: var(--secondary-color);
+    font-weight: bold;
+}
+
+@media (max-width: 768px) {
+    .form-row {
+        grid-template-columns: 1fr !important;
+        gap: 0.5rem;
+    }
+    
+    .flight-summary > div {
+        flex-direction: column;
+        text-align: center;
+    }
+}
+</style>
+{% endblock %}

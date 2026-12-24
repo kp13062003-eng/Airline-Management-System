@@ -1,0 +1,140 @@
+{% extends "base.html" %}
+
+{% block title %}Add Airplane{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-plane"></i> Add New Airplane</h1>
+    <p>Register a new aircraft to your fleet</p>
+</div>
+
+<div class="card" style="max-width: 600px; margin: 0 auto;">
+    <div class="card-header">
+        <h3 style="margin: 0;"><i class="fas fa-info-circle"></i> Aircraft Information</h3>
+    </div>
+    <div class="card-body">
+        <form method="POST" action="{{ url_for('add_airplane') }}" id="airplaneForm">
+            <div class="form-group">
+                <label for="model"><i class="fas fa-tag"></i> Aircraft Model *</label>
+                <input type="text" class="form-control" id="model" name="model" 
+                       placeholder="e.g., Boeing 737-800" required>
+                <small class="form-text">Manufacturer and model of the aircraft</small>
+            </div>
+            
+            <div class="form-group">
+                <label for="seats"><i class="fas fa-chair"></i> Total Seats *</label>
+                <input type="number" class="form-control" id="seats" name="seats" 
+                       placeholder="e.g., 180" min="50" max="500" required>
+                <small class="form-text">Number of passenger seats (50-500)</small>
+            </div>
+            
+            <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                <button type="submit" class="btn btn-primary" style="flex: 1;">
+                    <i class="fas fa-save"></i> Add Airplane
+                </button>
+                <a href="{{ url_for('admin_dashboard') }}" class="btn btn-secondary" style="flex: 1;">
+                    <i class="fas fa-times"></i> Cancel
+                </a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<!-- Aircraft Specifications Card -->
+<div class="card" style="max-width: 600px; margin: 2rem auto 0;">
+    <div class="card-header" style="background: linear-gradient(135deg, #2ecc71, #27ae60);">
+        <h3 style="margin: 0; color: white;"><i class="fas fa-chart-bar"></i> Aircraft Specifications</h3>
+    </div>
+    <div class="card-body">
+        <div class="specs-grid" style="display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; text-align: center;">
+            <div class="spec-item">
+                <div style="font-size: 2rem; color: var(--secondary-color);">✈️</div>
+                <h4>Range</h4>
+                <p id="rangeDisplay">-</p>
+            </div>
+            <div class="spec-item">
+                <div style="font-size: 2rem; color: var(--secondary-color);">⚡</div>
+                <h4>Speed</h4>
+                <p id="speedDisplay">-</p>
+            </div>
+            <div class="spec-item">
+                <div style="font-size: 2rem; color: var(--secondary-color);">🛫</div>
+                <h4>Class</h4>
+                <p id="classDisplay">-</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Live preview and calculations
+document.getElementById('model').addEventListener('input', function(e) {
+    const model = e.target.value.toLowerCase();
+    
+    // Estimate aircraft specifications based on model
+    if (model.includes('boeing')) {
+        document.getElementById('classDisplay').textContent = 'Boeing';
+        document.getElementById('rangeDisplay').textContent = '3,500 nmi';
+        document.getElementById('speedDisplay').textContent = '560 mph';
+    } else if (model.includes('airbus')) {
+        document.getElementById('classDisplay').textContent = 'Airbus';
+        document.getElementById('rangeDisplay').textContent = '4,000 nmi';
+        document.getElementById('speedDisplay').textContent = '580 mph';
+    } else {
+        document.getElementById('classDisplay').textContent = 'Commercial';
+        document.getElementById('rangeDisplay').textContent = '3,000 nmi';
+        document.getElementById('speedDisplay').textContent = '540 mph';
+    }
+});
+
+document.getElementById('seats').addEventListener('input', function(e) {
+    const seats = parseInt(e.target.value) || 0;
+    
+    // Estimate aircraft type based on seat count
+    if (seats > 300) {
+        document.getElementById('classDisplay').textContent = 'Wide-body';
+        document.getElementById('rangeDisplay').textContent = '6,000 nmi';
+    } else if (seats > 200) {
+        document.getElementById('classDisplay').textContent = 'Narrow-body';
+        document.getElementById('rangeDisplay').textContent = '4,000 nmi';
+    } else {
+        document.getElementById('classDisplay').textContent = 'Regional';
+        document.getElementById('rangeDisplay').textContent = '2,500 nmi';
+    }
+});
+
+// Form validation
+document.getElementById('airplaneForm').addEventListener('submit', function(e) {
+    const seats = parseInt(document.getElementById('seats').value);
+    if (seats < 50 || seats > 500) {
+        e.preventDefault();
+        alert('Seat count must be between 50 and 500!');
+    }
+});
+</script>
+
+<style>
+.spec-item {
+    padding: 1rem;
+    background: var(--light-bg);
+    border-radius: var(--border-radius);
+    transition: transform 0.3s ease;
+}
+
+.spec-item:hover {
+    transform: translateY(-5px);
+    box-shadow: var(--box-shadow);
+}
+
+.spec-item h4 {
+    margin: 0.5rem 0;
+    color: var(--primary-color);
+}
+
+.spec-item p {
+    margin: 0;
+    color: #666;
+    font-size: 0.9rem;
+}
+</style>
+{% endblock %}

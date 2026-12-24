@@ -1,0 +1,109 @@
+{% extends "base.html" %}
+
+{% block title %}My Bookings{% endblock %}
+
+{% block content %}
+<div class="page-header">
+    <h1><i class="fas fa-ticket-alt"></i> My Bookings</h1>
+    <p>View and manage your flight bookings</p>
+</div>
+
+{% if bookings %}
+<div class="bookings-grid" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(350px, 1fr)); gap: 2rem;">
+    {% for booking in bookings %}
+    <div class="card booking-card">
+        <div class="card-header" style="background: {% if booking.status == 'CANCELLED' %}linear-gradient(135deg, #e74c3c, #c0392b){% else %}linear-gradient(135deg, var(--primary-color), var(--secondary-color)){% endif %};">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+                <h3><i class="fas fa-tag"></i> {{ booking.flight_number }}</h3>
+                <span class="status-badge" style="background: rgba(255,255,255,0.2); padding: 0.3rem 1rem; border-radius: 20px;">
+                    {% if booking.status == 'CANCELLED' %}
+                        <i class="fas fa-times-circle"></i> CANCELLED
+                    {% else %}
+                        <i class="fas fa-check-circle"></i> {{ booking.status }}
+                    {% endif %}
+                </span>
+            </div>
+        </div>
+        <div class="card-body">
+            <div style="display: flex; justify-content: space-between; margin-bottom: 1rem;">
+                <div>
+                    <small style="color: #666;">From</small>
+                    <h4>{{ booking.source_code }}</h4>
+                    <p style="font-size: 0.9rem;">{{ booking.source_name }}</p>
+                </div>
+                <div style="text-align: center;">
+                    <i class="fas fa-plane" style="color: var(--secondary-color); transform: rotate(90deg);"></i>
+                </div>
+                <div style="text-align: right;">
+                    <small style="color: #666;">To</small>
+                    <h4>{{ booking.destination_code }}</h4>
+                    <p style="font-size: 0.9rem;">{{ booking.destination_name }}</p>
+                </div>
+            </div>
+            
+            <div style="background: var(--light-bg); padding: 1rem; border-radius: var(--border-radius); margin-bottom: 1rem;">
+                <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                    <span><i class="fas fa-chair"></i> Seat: <strong>{{ booking.seat_number }}</strong></span>
+                    <span><i class="fas fa-qrcode"></i> Ticket: <strong>{{ booking.ticket_number }}</strong></span>
+                </div>
+                <div style="display: flex; justify-content: space-between;">
+                    <span><i class="fas fa-calendar"></i> {{ booking.departure_time.strftime('%d %b %Y') }}</span>
+                    <span><i class="fas fa-clock"></i> {{ booking.departure_time.strftime('%H:%M') }}</span>
+                </div>
+                <div style="margin-top: 0.5rem;">
+                    <i class="fas fa-clock"></i> Booked on: {{ booking.booking_date.strftime('%d %b %Y %H:%M') }}
+                </div>
+            </div>
+            
+            <div style="display: flex; gap: 1rem;">
+                <a href="{{ url_for('download_ticket', booking_id=booking.id) }}" class="btn btn-primary" style="flex: 1;">
+                    <i class="fas fa-download"></i> Download Ticket
+                </a>
+                {% if booking.status != 'CANCELLED' %}
+                <a href="{{ url_for('cancel_booking', booking_id=booking.id) }}" 
+                   class="btn btn-danger" 
+                   style="flex: 1;"
+                   onclick="return confirm('Are you sure you want to cancel this booking? This action cannot be undone.');">
+                    <i class="fas fa-times"></i> Cancel Booking
+                </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% else %}
+<div class="card" style="text-align: center; padding: 3rem; max-width: 600px; margin: 0 auto;">
+    <i class="fas fa-ticket-alt" style="font-size: 4rem; color: #999; margin-bottom: 1rem;"></i>
+    <h3>No Bookings Found</h3>
+    <p>You haven't made any bookings yet. Start by searching for flights!</p>
+    <div style="margin-top: 2rem;">
+        <a href="{{ url_for('home') }}" class="btn btn-primary">
+            <i class="fas fa-search"></i> Search Flights
+        </a>
+    </div>
+</div>
+{% endif %}
+
+<style>
+.booking-card {
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.booking-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+}
+
+.status-badge {
+    font-size: 0.8rem;
+    font-weight: 500;
+}
+
+@media (max-width: 768px) {
+    .bookings-grid {
+        grid-template-columns: 1fr;
+    }
+}
+</style>
+{% endblock %}
