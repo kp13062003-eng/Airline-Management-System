@@ -82,8 +82,8 @@ Airline Management System/
 ### 1. Clone Repository
 
 ```bash
-git clone YOUR_REPOSITORY_URL
-cd YOUR_PROJECT_FOLDER
+git clone https://github.com/kp13062003-eng/Airline-Management-System.git
+cd Airline-Management-System
 ```
 
 ### 2. Create Virtual Environment
